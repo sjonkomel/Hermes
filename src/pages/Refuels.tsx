@@ -128,6 +128,12 @@ export function Refuels() {
           vehicleId={current.id}
           isEv={formMode === "charge"}
           lastOdo={lastOdo(entries)}
+          usesTireSwap={current.swaps_tires ?? false}
+          defaultSeason={
+            [...data.tireChanges]
+              .sort((a, b) => b.date.localeCompare(a.date))
+              .find((t) => t.season != null)?.season ?? "winter"
+          }
           onSaved={async () => {
             setFormMode(null);
             await refresh();
@@ -264,11 +270,15 @@ function EntryForm({
   vehicleId,
   isEv,
   lastOdo,
+  usesTireSwap,
+  defaultSeason,
   onSaved,
 }: {
   vehicleId: string;
   isEv: boolean;
   lastOdo: number | null;
+  usesTireSwap: boolean;
+  defaultSeason: TireSeason;
   onSaved: () => void;
 }) {
   const [date, setDate] = useState(todayISO());
@@ -277,7 +287,7 @@ function EntryForm({
   const [unitPrice, setUnitPrice] = useState(""); // prijs per liter/kWh
   const [totalCost, setTotalCost] = useState("");
   const [fullTank, setFullTank] = useState(true);
-  const [season, setSeason] = useState<TireSeason>("winter");
+  const [season, setSeason] = useState<TireSeason>(defaultSeason);
   const [trailer, setTrailer] = useState(false);
   const [roofBox, setRoofBox] = useState(false);
   const [description, setDescription] = useState("");
@@ -298,7 +308,7 @@ function EntryForm({
       date,
       odo: isEv ? odoNum || null : odoNum,
       total_cost: computedTotal > 0 ? Number(computedTotal.toFixed(2)) : null,
-      tire_season: season,
+      tire_season: usesTireSwap ? season : null,
       has_trailer: trailer,
       has_roof_box: roofBox,
     };
@@ -379,13 +389,15 @@ function EntryForm({
         <Field label="Totaalbedrag">
           <input inputMode="decimal" required value={totalCost} onChange={(e) => setTotalCost(e.target.value)} className={inputCls} />
         </Field>
-        <Field label="Bandenseizoen">
-          <select value={season} onChange={(e) => setSeason(e.target.value as TireSeason)} className={inputCls}>
-            <option value="winter">winter</option>
-            <option value="zomer">zomer</option>
-            <option value="4-seizoenen">4-seizoenen</option>
-          </select>
-        </Field>
+        {usesTireSwap && (
+          <Field label="Bandenseizoen">
+            <select value={season} onChange={(e) => setSeason(e.target.value as TireSeason)} className={inputCls}>
+              <option value="winter">winter</option>
+              <option value="zomer">zomer</option>
+              <option value="4-seizoenen">4-seizoenen</option>
+            </select>
+          </Field>
+        )}
         <Field label={isEv ? "Locatie" : "Omschrijving"}>
           {isEv ? (
             <select value={description} onChange={(e) => setDescription(e.target.value)} className={inputCls}>

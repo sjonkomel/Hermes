@@ -4,6 +4,19 @@ Alle opvallende wijzigingen aan dit project worden in dit bestand gedocumenteerd
 Indeling volgt [Keep a Changelog](https://keepachangelog.com/), versie volgt
 [SemVer](https://semver.org/).
 
+## [1.1.0] — 2026-11-26
+
+### Added
+
+- Bandenbeheer (backlog #1): vinkje "Ik wissel zomer-/winterbanden" bij de
+  voertuiginstellingen. Staat dit uit (4-seizoenen, motor), dan verdwijnt de
+  bandenkeuze bij tankbeurten. Staat het aan, dan volgt de standaard het
+  seizoen van de laatste bandenwissel.
+- Bandensets: kostenpost "bandenwissel" (of het Bandensets-paneel op de
+  voertuigkaart) legt datum + km-stand + nieuw seizoen vast. Km per set,
+  gemiddelde levensduur per set en de huidige set zijn zichtbaar op de
+  voertuigkaart. Nieuwe tabel `tire_changes`, nieuw veld `vehicles.swaps_tires`.
+
 ## [1.0.2] — 2026-11-16
 
 ### Changed

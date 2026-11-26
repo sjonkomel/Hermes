@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../supabase";
-import { Vehicle, VehicleData, Fillup, Charge, Expense, OdometerReading, RecurringCost } from "../types";
+import { Vehicle, VehicleData, Fillup, Charge, Expense, OdometerReading, RecurringCost, TireChange } from "../types";
 
 export function useVehicles() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -30,22 +30,24 @@ export function useVehicleData(vehicleId: string | null) {
     expenses: [],
     odometerReadings: [],
     recurringCosts: [],
+    tireChanges: [],
   });
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
     if (!vehicleId) {
-      setData({ fillups: [], charges: [], expenses: [], odometerReadings: [], recurringCosts: [] });
+      setData({ fillups: [], charges: [], expenses: [], odometerReadings: [], recurringCosts: [], tireChanges: [] });
       setLoading(false);
       return;
     }
     setLoading(true);
-    const [f, c, e, o, r] = await Promise.all([
+    const [f, c, e, o, r, t] = await Promise.all([
       supabase.from("fillups").select("*").eq("vehicle_id", vehicleId).order("date"),
       supabase.from("charges").select("*").eq("vehicle_id", vehicleId).order("date"),
       supabase.from("expenses").select("*").eq("vehicle_id", vehicleId).order("date"),
       supabase.from("odometer_readings").select("*").eq("vehicle_id", vehicleId).order("date"),
       supabase.from("recurring_costs").select("*").eq("vehicle_id", vehicleId).order("start_date"),
+      supabase.from("tire_changes").select("*").eq("vehicle_id", vehicleId).order("date"),
     ]);
     setData({
       fillups: (f.data as unknown as Fillup[]) ?? [],
@@ -53,6 +55,7 @@ export function useVehicleData(vehicleId: string | null) {
       expenses: (e.data as unknown as Expense[]) ?? [],
       odometerReadings: (o.data as unknown as OdometerReading[]) ?? [],
       recurringCosts: (r.data as unknown as RecurringCost[]) ?? [],
+      tireChanges: (t.data as unknown as TireChange[]) ?? [],
     });
     setLoading(false);
   }, [vehicleId]);

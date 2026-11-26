@@ -143,3 +143,37 @@ begin
       'create policy %I_delete on public.%I for delete using (auth.uid() = user_id);', t, t);
   end loop;
 end $$;
+
+-- ---------------------------------------------------------------- tire_changes
+-- Bandenwissel-moment: sluit de vorige bandenset af en start een nieuwe.
+create table if not exists public.tire_changes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  vehicle_id uuid not null references public.vehicles (id) on delete cascade,
+  date date not null,
+  odo integer,
+  season text check (season in ('zomer','winter','4-seizoenen')),
+  note text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists tire_changes_vehicle_idx on public.tire_changes (vehicle_id, date);
+
+-- Voorzieningen voor de bandenset-track functie (safe, idempotent).
+
+alter table public.vehicles add column if not exists swaps_tires boolean not null default false;
+
+alter table public.tire_changes alter column user_id set default auth.uid();
+
+alter table public.tire_changes enable row level security;
+
+do $$
+begin
+  if not exists (select 1 from pg_policies where tablename = 'tire_changes' and policyname = 'tire_changes_select') then
+    execute 'create policy tire_changes_select on public.tire_changes for select using (auth.uid() = user_id);';
+    execute 'create policy tire_changes_insert on public.tire_changes for insert with check (auth.uid() = user_id);';
+    execute 'create policy tire_changes_update on public.tire_changes for update using (auth.uid() = user_id);';
+    execute 'create policy tire_changes_delete on public.tire_changes for delete using (auth.uid() = user_id);';
+  end if;
+end $$;

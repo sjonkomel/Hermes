@@ -13,6 +13,7 @@ export interface Vehicle {
   residual_value: number | null;
   maintenance_reserve: number | null;
   maintenance_reserve_since: string | null;
+  swaps_tires: boolean | null; // wisselt zomer-/winterbanden (false: 4-seizoenen/géén bandenkeuze)
   active: boolean;
   sold_at: string | null;
   sale_price: number | null;
@@ -80,6 +81,16 @@ export interface OdometerReading {
   odo: number;
 }
 
+/** Bandenwissel-moment: sluit de vorige bandenset af en start een nieuwe. */
+export interface TireChange {
+  id: string;
+  vehicle_id: string;
+  date: string;
+  odo: number | null;
+  season: TireSeason | null; // nieuw geplaatst seizoen
+  note: string | null;
+}
+
 export type RecurringCategory =
   | "wegenbelasting"
   | "verzekering"
@@ -103,4 +114,5 @@ export interface VehicleData {
   expenses: Expense[];
   odometerReadings: OdometerReading[];
   recurringCosts: RecurringCost[];
+  tireChanges: TireChange[];
 }

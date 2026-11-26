@@ -43,7 +43,7 @@ export function Expenses() {
         </select>
       </div>
 
-      {current && <ExpenseForm vehicleId={current.id} onSaved={refresh} />}
+      {current && <ExpenseForm vehicleId={current.id} swapsTires={current.swaps_tires ?? false} onSaved={refresh} />}
 
       {loading ? (
         <div className="text-sm text-slate-500">Laden…</div>
@@ -98,12 +98,16 @@ export function Expenses() {
   );
 }
 
-function ExpenseForm({ vehicleId, onSaved }: { vehicleId: string; onSaved: () => void }) {
+function ExpenseForm({ vehicleId, swapsTires, onSaved }: { vehicleId: string; swapsTires: boolean; onSaved: () => void }) {
   const [date, setDate] = useState(todayISO());
   const [category, setCategory] = useState<ExpenseCategory>("onderhoud");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
+  const [tireOdo, setTireOdo] = useState("");
+  const [tireSeason, setTireSeason] = useState<"zomer" | "winter">("zomer");
   const [busy, setBusy] = useState(false);
+
+  const isTireSwap = category === "bandenwissel" && swapsTires;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -117,10 +121,21 @@ function ExpenseForm({ vehicleId, onSaved }: { vehicleId: string; onSaved: () =>
       amount: amt,
       description: description || null,
     });
+    // bandenwissel = nieuw wisselmoment: vorige bandenset afgesloten
+    if (!error && isTireSwap) {
+      await supabase.from("tire_changes").insert({
+        vehicle_id: vehicleId,
+        date,
+        odo: tireOdo ? parseInt(tireOdo, 10) : null,
+        season: tireSeason,
+        note: "via kostenpost",
+      });
+    }
     setBusy(false);
     if (!error) {
       setAmount("");
       setDescription("");
+      setTireOdo("");
       onSaved();
     } else {
       alert("Opslaan mislukt: " + error.message);
@@ -149,6 +164,31 @@ function ExpenseForm({ vehicleId, onSaved }: { vehicleId: string; onSaved: () =>
         <span className="text-xs text-slate-500">Omschrijving</span>
         <input value={description} onChange={(e) => setDescription(e.target.value)} className="w-full border border-slate-300 rounded px-2 py-1.5 mt-0.5" />
       </label>
+      {isTireSwap && (
+        <>
+          <label className="block">
+            <span className="text-xs text-slate-500">Km-stand bij wissel</span>
+            <input
+              inputMode="numeric"
+              value={tireOdo}
+              onChange={(e) => setTireOdo(e.target.value)}
+              placeholder="optioneel"
+              className="w-full border border-slate-300 rounded px-2 py-1.5 mt-0.5"
+            />
+          </label>
+          <label className="block">
+            <span className="text-xs text-slate-500">Nieuwe banden</span>
+            <select
+              value={tireSeason}
+              onChange={(e) => setTireSeason(e.target.value as "zomer" | "winter")}
+              className="w-full border border-slate-300 rounded px-2 py-1.5 mt-0.5 bg-white"
+            >
+              <option value="zomer">zomer</option>
+              <option value="winter">winter</option>
+            </select>
+          </label>
+        </>
+      )}
       <button disabled={busy} className="bg-slate-900 text-white px-4 py-1.5 rounded hover:bg-slate-800 disabled:opacity-50">
         + Kostenpost
       </button>
