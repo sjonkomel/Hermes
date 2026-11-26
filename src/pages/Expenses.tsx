@@ -43,7 +43,7 @@ export function Expenses() {
         </select>
       </div>
 
-      {current && <ExpenseForm vehicleId={current.id} swapsTires={current.swaps_tires ?? false} onSaved={refresh} />}
+      {current && <ExpenseForm vehicleId={current.id} onSaved={refresh} />}
 
       {loading ? (
         <div className="text-sm text-slate-500">Laden…</div>
@@ -98,16 +98,17 @@ export function Expenses() {
   );
 }
 
-function ExpenseForm({ vehicleId, swapsTires, onSaved }: { vehicleId: string; swapsTires: boolean; onSaved: () => void }) {
+function ExpenseForm({ vehicleId, onSaved }: { vehicleId: string; onSaved: () => void }) {
   const [date, setDate] = useState(todayISO());
   const [category, setCategory] = useState<ExpenseCategory>("onderhoud");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [tireOdo, setTireOdo] = useState("");
-  const [tireSeason, setTireSeason] = useState<"zomer" | "winter">("zomer");
+  const [tireSeason, setTireSeason] = useState<"zomer" | "winter" | "4-seizoenen">("4-seizoenen");
   const [busy, setBusy] = useState(false);
 
-  const isTireSwap = category === "bandenwissel" && swapsTires;
+  // elke bandenwissel-kostenpost is een setgrens, ook bij 4-seizoenenbanden
+  const isTireSwap = category === "bandenwissel";
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -180,11 +181,12 @@ function ExpenseForm({ vehicleId, swapsTires, onSaved }: { vehicleId: string; sw
             <span className="text-xs text-slate-500">Nieuwe banden</span>
             <select
               value={tireSeason}
-              onChange={(e) => setTireSeason(e.target.value as "zomer" | "winter")}
+              onChange={(e) => setTireSeason(e.target.value as "zomer" | "winter" | "4-seizoenen")}
               className="w-full border border-slate-300 rounded px-2 py-1.5 mt-0.5 bg-white"
             >
               <option value="zomer">zomer</option>
               <option value="winter">winter</option>
+              <option value="4-seizoenen">4-seizoenen</option>
             </select>
           </label>
         </>

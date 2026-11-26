@@ -4,6 +4,21 @@ Alle opvallende wijzigingen aan dit project worden in dit bestand gedocumenteerd
 Indeling volgt [Keep a Changelog](https://keepachangelog.com/), versie volgt
 [SemVer](https://semver.org/).
 
+## [1.1.1] — 2026-11-26
+
+### Added
+
+- Dashboard-tegel "Bandenset (huidig)": km op de huidige bandenset,
+  seizoen + startdatum en gemiddelde km per afgesloten set.
+
+### Changed
+
+- Kostenpost "bandenwissel" is voor elk voertuig een bandensetgrens
+  (ook 4-seizoenenbanden = nieuwe set), niet alleen bij
+  zomer/winter-wisselaars. Seizoenkeuze uitgebreid met "4-seizoenen".
+- Bandensets-paneel op de voertuigkaart verschijnt ook als er al
+  wissels geregistreerd zijn.
+
 ## [1.1.0] — 2026-11-26
 
 ### Added

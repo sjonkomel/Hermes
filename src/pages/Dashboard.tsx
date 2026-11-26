@@ -116,6 +116,15 @@ export function Dashboard() {
           value={eur(stats.maintenance.saldo)}
           sub={`gereserveerd ${eur(stats.maintenance.reserved)} · besteed ${eur(stats.maintenance.spent)}`}
         />
+        {stats.tireSet && (
+          <Card
+            label="Bandenset (huidig)"
+            value={`${num(stats.tireSet.currentKm, 0)} km`}
+            sub={`${stats.tireSet.season ?? "onbekend"} sinds ${dateStr(stats.tireSet.since)}${
+              stats.tireSet.avgKm != null ? ` · gem. ${num(stats.tireSet.avgKm, 0)} km/set` : ""
+            }`}
+          />
+        )}
       </div>
 
       <ChartCard title="Kosten per maand (laatste 24) — per categorie">

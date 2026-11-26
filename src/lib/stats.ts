@@ -1,4 +1,4 @@
-import { Vehicle, VehicleData } from "../types";
+import { Vehicle, VehicleData, TireSeason } from "../types";
 
 export interface MonthlyCost {
   month: string; // YYYY-MM
@@ -40,6 +40,8 @@ export interface VehicleStats {
   energyCostSeries: { month: string; eurPerKm: number }[]; // gecombineerd: brandstof+lading per km
   // onderhoudsreserve vs werkelijk onderhoud
   maintenance: { reserved: number; spent: number; saldo: number };
+  // bandenset: km sinds de laatste bandenwissel (nieuwe banden of zomer/winter-wissel)
+  tireSet: { currentKm: number; since: string; season: TireSeason | null; avgKm: number | null } | null;
   // kosten per km zonder de afschrijvingsreserve (reserve is geen kasuitgaaf)
   costPerKmExReserve: number | null;
   reservedDepreciation: number; // totaal afgeschreven via maandreserve
@@ -119,6 +121,25 @@ export function computeStats(vehicle: Vehicle, data: VehicleData): VehicleStats 
   ].sort((a, b) => a.date.localeCompare(b.date));
   const startOdo = vehicle.start_odo ?? odoPoints[0]?.odo ?? null;
   const endOdo = odoPoints[odoPoints.length - 1]?.odo ?? null;
+
+  // ---- bandenset
+  const tireChanges = [...data.tireChanges].sort((a, b) => a.date.localeCompare(b.date));
+  let tireSet: VehicleStats["tireSet"] = null;
+  const lastChange = tireChanges[tireChanges.length - 1];
+  if (lastChange != null && lastChange.odo != null && endOdo != null) {
+    const closed: number[] = [];
+    for (let i = 0; i + 1 < tireChanges.length; i++) {
+      const a = tireChanges[i].odo;
+      const b = tireChanges[i + 1].odo;
+      if (a != null && b != null && b > a) closed.push(b - a);
+    }
+    tireSet = {
+      currentKm: Math.max(endOdo - lastChange.odo, 0),
+      since: lastChange.date,
+      season: lastChange.season,
+      avgKm: closed.length ? Math.round(closed.reduce((x, y) => x + y, 0) / closed.length) : null,
+    };
+  }
   const totalKm =
     startOdo != null && endOdo != null && endOdo > startOdo ? endOdo - startOdo : null;
 
@@ -317,6 +338,7 @@ export function computeStats(vehicle: Vehicle, data: VehicleData): VehicleStats 
     chargeSeries: elec.series,
     energyCostSeries,
     maintenance,
+    tireSet,
     costPerKmExReserve:
       totalKm != null && totalKm > 0 ? (totalCost - reservedDepreciation) / totalKm : null,
     fuelPriceSeries: litersWithPrice.map((f) => ({

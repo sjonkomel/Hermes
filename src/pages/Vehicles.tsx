@@ -146,7 +146,7 @@ function VehicleCard({ vehicle, onChanged }: { vehicle: Vehicle; onChanged: () =
         </div>
       )}
 
-      {(vehicle.swaps_tires ?? false) && (
+      {((vehicle.swaps_tires ?? false) || data.tireChanges.length > 0) && (
         <TirePanel vehicleId={vehicle.id} tireChanges={data.tireChanges} lastOdo={lastKnownOdo(data)} onChanged={refresh} />
       )}
 
@@ -455,7 +455,10 @@ function TirePanel({
   const [odo, setOdo] = useState(lastOdo != null ? String(lastOdo) : "");
   const [season, setSeason] = useState<TireSeason>(((): TireSeason => {
     const last = [...tireChanges].sort((a, b) => b.date.localeCompare(a.date)).find((t) => t.season != null);
-    return last?.season === "zomer" ? "winter" : "zomer"; // wisselen = ander seizoen
+    // standaard: winters erna, zomers erna, 4-seizoenen volgen zichzelf
+    if (last?.season === "zomer") return "winter";
+    if (last?.season === "4-seizoenen") return "4-seizoenen";
+    return "zomer";
   })());
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -549,6 +552,7 @@ function TirePanel({
         <select value={season} onChange={(e) => setSeason(e.target.value as TireSeason)} className="border border-slate-300 rounded px-2 py-1 text-sm bg-white">
           <option value="zomer">zomerbanden geplaatst</option>
           <option value="winter">winterbanden geplaatst</option>
+          <option value="4-seizoenen">nieuwe 4-seizoenenbanden</option>
         </select>
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="notitie (optioneel)" className="border border-slate-300 rounded px-2 py-1 text-sm grow" />
         <button disabled={busy} className="text-sm bg-slate-100 border border-slate-300 rounded px-3 py-1 hover:bg-slate-200 disabled:opacity-50">
