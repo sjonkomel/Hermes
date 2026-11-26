@@ -4,6 +4,15 @@ Alle opvallende wijzigingen aan dit project worden in dit bestand gedocumenteerd
 Indeling volgt [Keep a Changelog](https://keepachangelog.com/), versie volgt
 [SemVer](https://semver.org/).
 
+## [1.1.2] — 2026-11-26
+
+### Changed
+
+- Bandensets-sectie op de voertuigkaart is nu altijd zichtbaar (het
+  vinkje "wissel zomer-/winterbanden" bepaalt alleen nog of tankbeurten
+  om een bandenseizoen vragen). Registreer een bandenset om de km-teller
+  te starten.
+
 ## [1.1.1] — 2026-11-26
 
 ### Added

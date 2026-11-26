@@ -146,9 +146,7 @@ function VehicleCard({ vehicle, onChanged }: { vehicle: Vehicle; onChanged: () =
         </div>
       )}
 
-      {((vehicle.swaps_tires ?? false) || data.tireChanges.length > 0) && (
-        <TirePanel vehicleId={vehicle.id} tireChanges={data.tireChanges} lastOdo={lastKnownOdo(data)} onChanged={refresh} />
-      )}
+      <TirePanel vehicleId={vehicle.id} tireChanges={data.tireChanges} lastOdo={lastKnownOdo(data)} onChanged={refresh} />
 
       <RecurringList vehicleId={vehicle.id} recurring={data.recurringCosts} onChanged={refresh} />
     </div>
