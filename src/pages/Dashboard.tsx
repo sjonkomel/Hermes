@@ -24,6 +24,7 @@ const COLORS = ["#0ea5e9", "#22c55e", "#f97316", "#a855f7", "#ef4444", "#eab308"
 export function Dashboard() {
   const { vehicles } = useVehicles();
   const [vehicleId, setVehicleId] = useState<string | null>(null);
+  const [kmPerLiter, setKmPerLiter] = useState(false); // klik op verbruik-tegel wisselt l/100km <-> km/l
   const current = useMemo(
     () => vehicles.find((v) => v.id === vehicleId) ?? vehicles.find((v) => v.active) ?? vehicles[0] ?? null,
     [vehicles, vehicleId]
@@ -85,19 +86,34 @@ export function Dashboard() {
           value={eur(stats.costPerKm, 3)}
           sub={stats.costPerKmExReserve != null ? `excl. reserve: ${eur(stats.costPerKmExReserve, 3)}/km` : undefined}
         />
-        <Card
-          label={current.energy === "ev" ? "Verbruik (kWh/100km)" : "Verbruik (l/100km)"}
-          value={
-            current.energy === "ev"
-              ? num(stats.chargeConsumption)
-              : num(stats.fuelConsumption)
-          }
-          sub={
-            current.energy === "hybride" && stats.chargeConsumption != null
-              ? `elektrisch: ${num(stats.chargeConsumption, 1)} kWh/100km`
-              : undefined
-          }
-        />
+        {current.energy === "ev" ? (
+          <Card
+            label="Verbruik (kWh/100km)"
+            value={num(stats.chargeConsumption)}
+          />
+        ) : (
+          <Card
+            label={kmPerLiter ? "Verbruik (km/l)" : "Verbruik (l/100km)"}
+            value={
+              stats.fuelConsumption != null
+                ? kmPerLiter
+                  ? num(100 / stats.fuelConsumption, 1)
+                  : num(stats.fuelConsumption)
+                : "–"
+            }
+            sub={
+              [
+                current.energy === "hybride" && stats.chargeConsumption != null
+                  ? `elektrisch: ${num(stats.chargeConsumption, 1)} kWh/100km`
+                  : null,
+                "klik = wisselen",
+              ]
+                .filter(Boolean)
+                .join(" · ") || undefined
+            }
+            onClick={() => setKmPerLiter((v) => !v)}
+          />
+        )}
         <Card
           label="Gem. prijs / liter"
           value={stats.avgPricePerLiter != null ? eur(stats.avgPricePerLiter, 3) : "–"}
@@ -183,9 +199,22 @@ export function Dashboard() {
   );
 }
 
-function Card({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Card({
+  label,
+  value,
+  sub,
+  onClick,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+  onClick?: () => void;
+}) {
   return (
-    <div className="bg-white rounded-lg p-4 shadow-sm">
+    <div
+      onClick={onClick}
+      className={`bg-white rounded-lg p-4 shadow-sm ${onClick ? "cursor-pointer select-none hover:shadow" : ""}`}
+    >
       <div className="text-xs text-slate-500">{label}</div>
       <div className="text-xl font-semibold text-slate-900 mt-1">{value}</div>
       {sub && <div className="text-[11px] text-slate-400 mt-0.5">{sub}</div>}

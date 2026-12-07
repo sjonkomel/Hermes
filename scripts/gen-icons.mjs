@@ -111,4 +111,5 @@ writePNG("public/icon-192.png", 192, render(192));
 writePNG("public/icon-512.png", 512, render(512));
 writePNG("public/icon-maskable-512.png", 512, render(512, { fullBleed: true, scale: 0.78 }));
 writePNG("public/apple-touch-icon.png", 180, render(180, { fullBleed: true, scale: 0.9 }));
+writePNG("public/icon-32.png", 32, render(32, { scale: 1.15 }));
 console.log("iconen gegenereerd in public/");

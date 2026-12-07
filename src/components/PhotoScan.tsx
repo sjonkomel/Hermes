@@ -362,6 +362,7 @@ export function PhotoScan({
   onResult: (r: OcrOdoResult | OcrPumpResult) => void;
 }): ReactNode {
   const inputRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [pct, setPct] = useState(0);
   const [status, setStatus] = useState("");
@@ -413,6 +414,7 @@ export function PhotoScan({
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
+      if (galleryRef.current) galleryRef.current.value = "";
     }
   };
 
@@ -431,6 +433,16 @@ export function PhotoScan({
           if (f) void handleFile(f);
         }}
       />
+      <input
+        ref={galleryRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void handleFile(f);
+        }}
+      />
       <button
         type="button"
         disabled={busy}
@@ -438,6 +450,15 @@ export function PhotoScan({
         className="border border-slate-300 bg-white text-xs px-2 py-1 rounded hover:bg-slate-50 disabled:opacity-50"
       >
         {busy ? `Scannen… ${pct}%` : label}
+      </button>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => galleryRef.current?.click()}
+        title="bestaande foto uit de galerij kiezen"
+        className="border border-slate-300 bg-white text-xs px-2 py-1 rounded hover:bg-slate-50 disabled:opacity-50"
+      >
+        🖼️ galerij
       </button>
       {busy && status && <span className="text-[10px] text-slate-400">{status}</span>}
       {found && !busy && <span className="text-xs text-green-700">✓ {found} overgenomen</span>}

@@ -4,6 +4,17 @@ Alle opvallende wijzigingen aan dit project worden in dit bestand gedocumenteerd
 Indeling volgt [Keep a Changelog](https://keepachangelog.com/), versie volgt
 [SemVer](https://semver.org/).
 
+## [1.2.0] — 2026-12-07
+
+### Added
+
+- Favicon voor de browsertab (`icon-32.png`, gegenereerd door
+  `scripts/gen-icons.mjs`).
+- Verbruik-tegel op het dashboard is klikbaar: wisselt tussen l/100km en
+  km/l (alleen de statistiekweergave; EV blijft kWh/100km).
+- Foto-invoer kan nu ook uit de galerij: extra knop "🖼️ galerij" naast de
+  scan-knop, handig voor een gisteren gemaakte foto.
+
 ## [1.1.2] — 2026-11-26
 
 ### Changed
