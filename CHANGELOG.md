@@ -4,6 +4,14 @@ Alle opvallende wijzigingen aan dit project worden in dit bestand gedocumenteerd
 Indeling volgt [Keep a Changelog](https://keepachangelog.com/), versie volgt
 [SemVer](https://semver.org/).
 
+## [1.2.1] — 2026-12-21
+
+### Changed
+
+- Voertuigvolgorde in de hele app (dashboard-knoppen, dropdowns,
+  voertuigpagina): actieve voertuigen vooraan, verkochte voertuigen
+  achteraan rechts; binnen de groep op aanmaakdatum.
+
 ## [1.2.0] — 2026-12-07
 
 ### Added

@@ -12,7 +12,13 @@ export function useVehicles() {
       .from("vehicles")
       .select("*")
       .order("created_at", { ascending: true });
-    if (!error) setVehicles((data as unknown as Vehicle[]) ?? []);
+    // actieve voertuigen eerst, verkochte laatste (overal dezelfde volgorde)
+    if (!error)
+      setVehicles(
+        [...((data as unknown as Vehicle[]) ?? [])].sort(
+          (a, b) => Number(b.active) - Number(a.active) || a.created_at.localeCompare(b.created_at)
+        )
+      );
     setLoading(false);
   }, []);
 
