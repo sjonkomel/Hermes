@@ -4,6 +4,13 @@ Alle opvallende wijzigingen aan dit project worden in dit bestand gedocumenteerd
 Indeling volgt [Keep a Changelog](https://keepachangelog.com/), versie volgt
 [SemVer](https://semver.org/).
 
+## [1.2.2] — 2026-12-27
+
+### Added
+
+- Kolom "Δ km" in het tanken/laden-overzicht: afgelegde kilometers
+  sinds de vorige sessie (alleen als beide km-standen bekend zijn).
+
 ## [1.2.1] — 2026-12-21
 
 ### Changed

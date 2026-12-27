@@ -53,24 +53,29 @@ export function Refuels() {
     return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
   }, [stats]);
 
-  const consumptionByEntry = useMemo(() => {
-    const map = new Map<string, string>();
+  const entryInfo = useMemo(() => {
+    const consMap = new Map<string, string>();
+    const kmMap = new Map<string, number>();
     const sorted = [...entries].sort((a, b) =>
       a.date === b.date ? (a.odo ?? 0) - (b.odo ?? 0) : a.date < b.date ? -1 : 1
     );
     for (let i = 1; i < sorted.length; i++) {
       const prev = sorted[i - 1];
       const cur = sorted[i];
+      // delta km t.o.v. de vorige sessie (alleen als beide km-standen bekend zijn)
+      if (cur.odo != null && prev.odo != null && cur.odo > prev.odo) {
+        kmMap.set(cur.id, cur.odo - prev.odo);
+      }
       const amount = "liters" in cur ? cur.liters : cur.kwh;
       if (amount && (cur.odo ?? 0) > (prev.odo ?? 0)) {
         const km = (cur.odo as number) - (prev.odo as number);
         if (km > 0) {
           const unit = "liters" in cur ? "l" : "kWh";
-          map.set(cur.id, `${((amount / km) * 100).toFixed(1)} ${unit}/100km`);
+          consMap.set(cur.id, `${((amount / km) * 100).toFixed(1)} ${unit}/100km`);
         }
       }
     }
-    return map;
+    return { consMap, kmMap };
   }, [entries]);
 
   if (!current) {
@@ -194,6 +199,7 @@ export function Refuels() {
               <tr className="text-left text-xs text-slate-500 border-b border-slate-200">
                 <th className="px-4 py-2">Datum</th>
                 <th className="px-4 py-2">km-stand</th>
+                <th className="px-4 py-2">Δ km</th>
                 <th className="px-4 py-2">{isEv ? "kWh" : isHybrid ? "Liters/kWh" : "Liters"}</th>
                 <th className="px-4 py-2">{isEv ? "Prijs/kWh" : isHybrid ? "Prijs/l of /kWh" : "Prijs/l"}</th>
                 <th className="px-4 py-2">Totaal</th>
@@ -209,11 +215,13 @@ export function Refuels() {
                   const isFill = "liters" in entry;
                   const f = entry as Fillup;
                   const c = entry as Charge;
-                  const cons = consumptionByEntry.get(entry.id) ?? null;
+                  const cons = entryInfo.consMap.get(entry.id) ?? null;
+                  const kmDelta = entryInfo.kmMap.get(entry.id) ?? null;
                   return (
                     <tr key={entry.id} className="border-b border-slate-100">
                       <td className="px-4 py-2">{dateStr(entry.date)}</td>
                       <td className="px-4 py-2">{entry.odo ?? "–"}</td>
+                      <td className="px-4 py-2">{kmDelta != null ? `${kmDelta} km` : "–"}</td>
                       <td className="px-4 py-2">{isFill ? f.liters ?? "–" : c.kwh ?? "–"}</td>
                       <td className="px-4 py-2">
                         {isFill
