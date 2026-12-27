@@ -40,6 +40,16 @@ export interface VehicleStats {
   energyCostSeries: { month: string; eurPerKm: number }[]; // gecombineerd: brandstof+lading per km
   // onderhoudsreserve vs werkelijk onderhoud
   maintenance: { reserved: number; spent: number; saldo: number };
+  // onderhoudsinterval-voorspelling (alleen als interval ingesteld en niet verkocht)
+  maintenanceForecast: {
+    lastDone: string | null; // laatste geregistreerde onderhoudsbeurt
+    kmLeft: number | null; // km tot volgende beurt (null = geen km-interval)
+    dueKm: number | null;
+    daysLeft: number | null; // dagen tot volgende beurt (null = geen tijdinterval)
+    dueDate: string | null;
+    overdue: boolean;
+  } | null;
+  finalCostPerMonth: number | null; // definitieve kosten/maand na verkoop
   // bandenset: km sinds de laatste bandenwissel (nieuwe banden of zomer/winter-wissel)
   tireSet: { currentKm: number; since: string; season: TireSeason | null; avgKm: number | null } | null;
   // kosten per km zonder de afschrijvingsreserve (reserve is geen kasuitgaaf)
@@ -249,6 +259,45 @@ export function computeStats(vehicle: Vehicle, data: VehicleData): VehicleStats 
     saldo: maintenanceReserved - maintenanceSpent,
   };
 
+  // ---- onderhoudsinterval (waarschuwing op dashboard)
+  let maintenanceForecast: VehicleStats["maintenanceForecast"] = null;
+  const intervalKm = vehicle.maintenance_interval_km ?? null;
+  const intervalMonths = vehicle.maintenance_interval_months ?? null;
+  if ((intervalKm != null || intervalMonths != null) && vehicle.sold_at == null) {
+    const lastService = [...expenses]
+      .filter((e) => e.category === "onderhoud")
+      .sort((a, b) => (a.date < b.date ? -1 : 1))
+      .pop();
+    const baseDate = lastService?.date ?? vehicle.purchase_date ?? firstDate ?? today;
+    // km-stand rond de laatste beurt (en huidige stand)
+    const before = odoPoints.filter((p) => p.date <= baseDate);
+    const baseOdo = before.length > 0 ? before[before.length - 1].odo : (vehicle.start_odo ?? null);
+    let kmLeft: number | null = null;
+    let dueKm: number | null = null;
+    if (intervalKm != null && baseOdo != null && endOdo != null) {
+      dueKm = baseOdo + intervalKm;
+      kmLeft = dueKm - endOdo;
+    }
+    let dueDate: string | null = null;
+    let daysLeft: number | null = null;
+    if (intervalMonths != null) {
+      const [by, bm, bd] = baseDate.split("-").map(Number);
+      const due = new Date(Date.UTC(by, bm - 1 + intervalMonths, bd));
+      dueDate = due.toISOString().slice(0, 10);
+      daysLeft = Math.round(
+        (due.getTime() - new Date(today + "T00:00:00Z").getTime()) / 86400000
+      );
+    }
+    maintenanceForecast = {
+      lastDone: lastService?.date ?? null,
+      kmLeft,
+      dueKm,
+      daysLeft,
+      dueDate,
+      overdue: (kmLeft != null && kmLeft < 0) || (daysLeft != null && daysLeft < 0),
+    };
+  }
+
   // ---- brandstof
   const totalLiters = fillups.reduce((s, f) => s + (f.liters ?? 0), 0);
   const litersWithPrice = fillups.filter((f) => f.price_per_liter != null);
@@ -316,6 +365,8 @@ export function computeStats(vehicle: Vehicle, data: VehicleData): VehicleStats 
     vehicle.sold_at != null && totalKm != null && totalKm > 0
       ? exploitationCost / totalKm
       : null;
+  const finalCostPerMonth =
+    vehicle.sold_at != null && monthsActive > 0 ? exploitationCost / monthsActive : null;
 
   return {
     firstDate,
@@ -349,5 +400,7 @@ export function computeStats(vehicle: Vehicle, data: VehicleData): VehicleStats 
     currentValue,
     finalDepreciation,
     finalCostPerKm,
+    finalCostPerMonth,
+    maintenanceForecast,
   };
 }

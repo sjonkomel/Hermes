@@ -1,6 +1,6 @@
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useState } from "react";
 import { supabase } from "../supabase";
-import { useVehicleData, useVehicles } from "../lib/data";
+import { useVehicleData, useVehicles, useCurrentVehicle } from "../lib/data";
 import { eur, dateStr, todayISO } from "../lib/format";
 import { ExpenseCategory } from "../types";
 
@@ -20,11 +20,8 @@ const CATEGORIES: ExpenseCategory[] = [
 
 export function Expenses() {
   const { vehicles } = useVehicles();
-  const [vehicleId, setVehicleId] = useState<string | null>(null);
-  const current = useMemo(
-    () => vehicles.find((v) => v.id === vehicleId) ?? vehicles.find((v) => v.active) ?? vehicles[0] ?? null,
-    [vehicles, vehicleId]
-  );
+  // gedeelde voertuigkeuze (volgt de dashboardselectie)
+  const { current, select } = useCurrentVehicle(vehicles);
   const { data, loading, refresh } = useVehicleData(current?.id ?? null);
 
   return (
@@ -32,7 +29,7 @@ export function Expenses() {
       <div className="flex items-center justify-between flex-wrap gap-2">
         <select
           value={current?.id ?? ""}
-          onChange={(e) => setVehicleId(e.target.value)}
+          onChange={(e) => select(e.target.value)}
           className="border border-slate-300 rounded px-2 py-1.5 text-sm bg-white"
         >
           {vehicles.map((v) => (

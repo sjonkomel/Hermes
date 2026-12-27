@@ -4,6 +4,24 @@ Alle opvallende wijzigingen aan dit project worden in dit bestand gedocumenteerd
 Indeling volgt [Keep a Changelog](https://keepachangelog.com/), versie volgt
 [SemVer](https://semver.org/).
 
+## [1.2.3] — 2026-12-27
+
+### Added
+
+- Gedeelde voertuigkeuze: de selectie op het dashboard geldt nu ook op
+  Tanken & laden en Uitgaven (en omgekeerd).
+- Onderhoudsinterval per voertuig (km en/of maanden) in de
+  voertuiginstellingen; dashboard-tegel "Onderhoudsfrequentie" toont de
+  verwachte beurt ("nog X km", "over ~Y weken", of "onderhoud te laat").
+  Een uitgave met categorie "onderhoud" reset het interval.
+- Definitieve kosten per maand naast de definitieve kosten per km bij een
+  verkocht voertuig.
+
+### Changed
+
+- Nieuwe databasevelden `vehicles.maintenance_interval_km` en
+  `vehicles.maintenance_interval_months` (SQL-migratie vereist).
+
 ## [1.2.2] — 2026-12-27
 
 ### Added

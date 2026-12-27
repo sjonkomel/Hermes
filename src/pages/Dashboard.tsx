@@ -15,7 +15,7 @@ import {
   YAxis,
   Legend,
 } from "recharts";
-import { useVehicleData, useVehicles } from "../lib/data";
+import { useVehicleData, useVehicles, useCurrentVehicle } from "../lib/data";
 import { computeStats } from "../lib/stats";
 import { eur, num, dateStr } from "../lib/format";
 
@@ -23,12 +23,9 @@ const COLORS = ["#0ea5e9", "#22c55e", "#f97316", "#a855f7", "#ef4444", "#eab308"
 
 export function Dashboard() {
   const { vehicles } = useVehicles();
-  const [vehicleId, setVehicleId] = useState<string | null>(null);
   const [kmPerLiter, setKmPerLiter] = useState(false); // klik op verbruik-tegel wisselt l/100km <-> km/l
-  const current = useMemo(
-    () => vehicles.find((v) => v.id === vehicleId) ?? vehicles.find((v) => v.active) ?? vehicles[0] ?? null,
-    [vehicles, vehicleId]
-  );
+  // gedeelde voertuigkeuze (zelfde selectie op alle pagina's)
+  const { current, select } = useCurrentVehicle(vehicles);
   const { data, loading } = useVehicleData(current?.id ?? null);
   const stats = useMemo(() => (current ? computeStats(current, data) : null), [current, data]);
 
@@ -58,7 +55,7 @@ export function Dashboard() {
           {vehicles.map((v) => (
             <button
               key={v.id}
-              onClick={() => setVehicleId(v.id)}
+              onClick={() => select(v.id)}
               className={`px-3 py-1.5 rounded-full text-sm border ${
                 v.id === current.id
                   ? "bg-slate-900 text-white border-slate-900"
@@ -74,6 +71,7 @@ export function Dashboard() {
           <span className="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded">
             Verkocht op {dateStr(current.sold_at)}
             {stats.finalCostPerKm != null && ` · definitief ${eur(stats.finalCostPerKm, 3)}/km`}
+            {stats.finalCostPerMonth != null && ` · ${eur(stats.finalCostPerMonth)}/maand`}
           </span>
         )}
       </div>
@@ -132,6 +130,30 @@ export function Dashboard() {
           value={eur(stats.maintenance.saldo)}
           sub={`gereserveerd ${eur(stats.maintenance.reserved)} · besteed ${eur(stats.maintenance.spent)}`}
         />
+        {stats.maintenanceForecast && (
+          <Card
+            label="Onderhoudsfrequentie"
+            value={
+              stats.maintenanceForecast.overdue
+                ? "Onderhoud te laat!"
+                : stats.maintenanceForecast.kmLeft != null
+                ? `nog ${num(stats.maintenanceForecast.kmLeft, 0)} km`
+                : "Op schema"
+            }
+            sub={[
+              stats.maintenanceForecast.daysLeft != null
+                ? stats.maintenanceForecast.daysLeft >= 0
+                  ? `over ~${Math.ceil(stats.maintenanceForecast.daysLeft / 7)} weken (${dateStr(stats.maintenanceForecast.dueDate ?? "")})`
+                  : `vervaldatum ${dateStr(stats.maintenanceForecast.dueDate ?? "")} voorbij`
+                : null,
+              stats.maintenanceForecast.lastDone != null
+                ? `laatste beurt: ${dateStr(stats.maintenanceForecast.lastDone)}`
+                : "nog geen beurt geregistreerd (vanaf aankoop)",
+            ]
+              .filter(Boolean)
+              .join(" · ") || undefined}
+          />
+        )}
         {stats.tireSet && (
           <Card
             label="Bandenset (huidig)"

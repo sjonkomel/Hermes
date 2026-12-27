@@ -11,7 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { supabase } from "../supabase";
-import { useVehicleData, useVehicles } from "../lib/data";
+import { useVehicleData, useVehicles, useCurrentVehicle } from "../lib/data";
 import { computeStats } from "../lib/stats";
 import { eur, dateStr, todayISO } from "../lib/format";
 import { Fillup, Charge, TireSeason } from "../types";
@@ -19,11 +19,8 @@ import { PhotoScan } from "../components/PhotoScan";
 
 export function Refuels() {
   const { vehicles, refresh: refreshVehicles } = useVehicles();
-  const [vehicleId, setVehicleId] = useState<string | null>(null);
-  const current = useMemo(
-    () => vehicles.find((v) => v.id === vehicleId) ?? vehicles.find((v) => v.active) ?? vehicles[0] ?? null,
-    [vehicles, vehicleId]
-  );
+  // gedeelde voertuigkeuze (volgt de dashboardselectie)
+  const { current, select } = useCurrentVehicle(vehicles);
   const { data, loading, refresh } = useVehicleData(current?.id ?? null);
   const stats = useMemo(() => (current ? computeStats(current, data) : null), [current, data]);
   const [formMode, setFormMode] = useState<null | "fuel" | "charge">(null);
@@ -87,7 +84,7 @@ export function Refuels() {
       <div className="flex items-center justify-between flex-wrap gap-2">
         <select
           value={current.id}
-          onChange={(e) => setVehicleId(e.target.value)}
+          onChange={(e) => select(e.target.value)}
           className="border border-slate-300 rounded px-2 py-1.5 text-sm bg-white"
         >
           {vehicles.map((v) => (

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../supabase";
 import { Vehicle, VehicleData, Fillup, Charge, Expense, OdometerReading, RecurringCost, TireChange } from "../types";
 
@@ -71,4 +71,33 @@ export function useVehicleData(vehicleId: string | null) {
   }, [refresh]);
 
   return { data, loading, refresh };
+}
+
+
+// ---- gedeelde voertuigkeuze (dashboard, tanken/laden, uitgaven) ----
+let sharedVehicleId: string | null = null;
+const vehicleListeners = new Set<(id: string | null) => void>();
+
+export function selectVehicle(id: string | null) {
+  sharedVehicleId = id;
+  vehicleListeners.forEach((l) => l(id));
+}
+
+export function useCurrentVehicle(vehicles: Vehicle[]) {
+  const [id, setId] = useState<string | null>(sharedVehicleId);
+  useEffect(() => {
+    vehicleListeners.add(setId);
+    return () => {
+      vehicleListeners.delete(setId);
+    };
+  }, []);
+  const current = useMemo(
+    () =>
+      vehicles.find((v) => v.id === id) ??
+      vehicles.find((v) => v.active) ??
+      vehicles[0] ??
+      null,
+    [vehicles, id]
+  );
+  return { current, select: selectVehicle };
 }

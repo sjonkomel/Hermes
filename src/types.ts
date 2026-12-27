@@ -14,6 +14,8 @@ export interface Vehicle {
   maintenance_reserve: number | null;
   maintenance_reserve_since: string | null;
   swaps_tires: boolean | null; // wisselt zomer-/winterbanden (false: 4-seizoenen/géén bandenkeuze)
+  maintenance_interval_km: number | null; // onderhoudsinterval in km (null = geen)
+  maintenance_interval_months: number | null; // onderhoudsinterval in maanden (null = geen)
   active: boolean;
   sold_at: string | null;
   sale_price: number | null;

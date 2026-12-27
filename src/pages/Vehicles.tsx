@@ -271,6 +271,8 @@ function VehicleEditForm({ vehicle, onSaved }: { vehicle: Vehicle; onSaved: () =
   const [startOdo, setStartOdo] = useState(vehicle.start_odo != null ? String(vehicle.start_odo) : "");
   const [maintReserve, setMaintReserve] = useState(vehicle.maintenance_reserve != null ? String(vehicle.maintenance_reserve) : "");
   const [maintSince, setMaintSince] = useState(vehicle.maintenance_reserve_since ?? "");
+  const [intervalKm, setIntervalKm] = useState(vehicle.maintenance_interval_km != null ? String(vehicle.maintenance_interval_km) : "");
+  const [intervalMonths, setIntervalMonths] = useState(vehicle.maintenance_interval_months != null ? String(vehicle.maintenance_interval_months) : "");
   const [swapsTires, setSwapsTires] = useState(vehicle.swaps_tires ?? false);
   const [busy, setBusy] = useState(false);
 
@@ -288,6 +290,8 @@ function VehicleEditForm({ vehicle, onSaved }: { vehicle: Vehicle; onSaved: () =
         start_odo: startOdo ? parseInt(startOdo, 10) : null,
         maintenance_reserve: maintReserve ? parseFloat(maintReserve.replace(",", ".")) : null,
         maintenance_reserve_since: maintSince || null,
+        maintenance_interval_km: intervalKm ? parseInt(intervalKm, 10) : null,
+        maintenance_interval_months: intervalMonths ? parseInt(intervalMonths, 10) : null,
         swaps_tires: swapsTires,
       })
       .eq("id", vehicle.id);
@@ -338,6 +342,14 @@ function VehicleEditForm({ vehicle, onSaved }: { vehicle: Vehicle; onSaved: () =
       <label className="block">
         <span className="text-xs text-slate-500">Reserve geldt sinds</span>
         <input type="date" value={maintSince} onChange={(e) => setMaintSince(e.target.value)} className={inputCls} />
+      </label>
+      <label className="block">
+        <span className="text-xs text-slate-500">Onderhoudsinterval (km)</span>
+        <input inputMode="numeric" value={intervalKm} onChange={(e) => setIntervalKm(e.target.value)} placeholder="bijv. 15000 (leeg = uit)" className={inputCls} />
+      </label>
+      <label className="block">
+        <span className="text-xs text-slate-500">Onderhoudsinterval (maanden)</span>
+        <input inputMode="numeric" value={intervalMonths} onChange={(e) => setIntervalMonths(e.target.value)} placeholder="bijv. 12 (leeg = uit)" className={inputCls} />
       </label>
       <label className="flex items-center gap-2 col-span-2 pt-4">
         <input type="checkbox" checked={swapsTires} onChange={(e) => setSwapsTires(e.target.checked)} />

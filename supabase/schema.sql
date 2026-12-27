@@ -16,6 +16,8 @@ create table if not exists public.vehicles (
   residual_value numeric(12,2),          -- doel-restwaarde (afschrijvingsreserve)
   maintenance_reserve numeric(12,2) default 50,  -- onderhoudsreserve per maand
   maintenance_reserve_since date,                -- start van de onderhoudsreserve
+  maintenance_interval_km integer,                -- onderhoudsinterval in km (null = uit)
+  maintenance_interval_months integer,            -- onderhoudsinterval in maanden (null = uit)
   active boolean not null default true,
   sold_at date,
   sale_price numeric(12,2),
